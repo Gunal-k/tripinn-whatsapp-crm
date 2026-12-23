@@ -97,10 +97,63 @@ export async function GET() {
   const hasWaWebhookVerifyToken = Boolean(process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN);
   const hasWaAppSecret = Boolean(process.env.WHATSAPP_APP_SECRET);
 
-  // 4. Meta Conversions API
+  // 4. Meta Conversions API (Website & CRM Outbox — non-secret aggregate health only)
   const metaDatasetId = process.env.META_DATASET_ID;
   const hasMetaCapiToken = Boolean(process.env.META_CONVERSIONS_API_TOKEN);
+  const hasMetaAppSecret = Boolean(process.env.META_APP_SECRET);
+  const hasMetaLeadVerifyToken = Boolean(process.env.META_LEAD_WEBHOOK_VERIFY_TOKEN);
+  const hasMetaPageToken = Boolean(process.env.META_PAGE_ACCESS_TOKEN);
+  const hasCronSecret = Boolean(process.env.CRON_SECRET);
+  const metaApiVersion = process.env.META_API_VERSION || 'v27.0';
   const hasMetaTestEventCode = Boolean(process.env.META_TEST_EVENT_CODE);
+
+  const outboxStats: {
+    pending: number;
+    processing: number;
+    retry: number;
+    sent: number;
+    dead: number;
+    lastDeliveredAt: string | null;
+  } = {
+    pending: 0,
+    processing: 0,
+    retry: 0,
+    sent: 0,
+    dead: 0,
+    lastDeliveredAt: null,
+  };
+
+  if (isSupabaseConfigured && hasServiceRoleKey) {
+    try {
+      const probeClient = createAdminClient();
+      const statuses = ['pending', 'processing', 'retry', 'sent', 'dead'] as const;
+      await Promise.all(
+        statuses.map(async (st) => {
+          const { count, error } = await probeClient
+            .from('meta_capi_outbox')
+            .select('id', { count: 'exact', head: true })
+            .eq('status', st);
+          if (!error && typeof count === 'number') {
+            outboxStats[st] = count;
+          }
+        })
+      );
+
+      const { data: latestSent, error: latestErr } = await probeClient
+        .from('meta_capi_outbox')
+        .select('delivered_at')
+        .eq('status', 'sent')
+        .order('delivered_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (!latestErr && latestSent?.delivered_at) {
+        outboxStats.lastDeliveredAt = String(latestSent.delivered_at);
+      }
+    } catch {
+      // Outbox migration may not have been applied yet
+    }
+  }
 
   return NextResponse.json({
     timestamp: new Date().toISOString(),
@@ -131,10 +184,15 @@ export async function GET() {
       endpointPath: '/api/webhook/whatsapp',
       recommendedProductionSecurity: hasWaAppSecret && hasWaWebhookVerifyToken,
     },
-    meta_conversions_api: {
+    meta_capi: {
       configured: Boolean(metaDatasetId && hasMetaCapiToken),
-      datasetId: metaDatasetId ? `${metaDatasetId.slice(0, 4)}...` : null,
+      leadAdsWebhookConfigured: Boolean(
+        hasMetaAppSecret && hasMetaLeadVerifyToken && hasMetaPageToken
+      ),
+      cronSecretConfigured: hasCronSecret,
+      apiVersion: metaApiVersion,
       testModeActive: hasMetaTestEventCode,
+      outbox: outboxStats,
     },
   });
 }

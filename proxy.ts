@@ -26,11 +26,13 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
-  // 2. Public API webhooks and live website telemetry
-  // WhatsApp security is handled cryptographically via HMAC-SHA256 x-hub-signature-256
-  // Website analytics telemetry handles CORS and public telemetry from tripinn-demo.vercel.app
+  // 2. Public API webhooks, website lead intake, cron workers, and live website telemetry
+  // Each route enforces its own security (HMAC-SHA256, CRON_SECRET, origin/rate-limit validation)
   if (
     pathname === '/api/webhook/whatsapp' ||
+    pathname === '/api/webhooks/meta-leads' ||
+    pathname === '/api/leads/website' ||
+    pathname === '/api/cron/meta-capi' ||
     pathname.startsWith('/api/analytics/') ||
     pathname.startsWith('/api/experimental/')
   ) {

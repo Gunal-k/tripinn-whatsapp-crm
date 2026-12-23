@@ -8,7 +8,7 @@ export async function POST(request: NextRequest) {
   try {
     // Enforce active staff authentication on the server
     if (!isTestEnvironment() && isSupabaseConfigured()) {
-      const { profile, error: authError } = await getAuthenticatedStaff();
+      const { profile, error: authError } = await getAuthenticatedStaff(request);
       if (authError || !profile) {
         return NextResponse.json(
           { error: authError || 'Unauthorized: Active staff session required' },

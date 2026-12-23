@@ -143,7 +143,7 @@ html[data-theme="light"] [class*="from-purple-950"] [class*="bg-purple-500/20"] 
   border-color: #d8b4fe !important;
 }
 
-/* Meta CTWA & CAPI Sidebar Banner */
+/* Meta CTWA Sidebar Banner */
 html.light [class*="from-[#111d3d]"][class*="to-[#0b132b]"],
 html[data-theme="light"] [class*="from-[#111d3d]"][class*="to-[#0b132b]"],
 html:not(.dark) [class*="from-[#111d3d]"][class*="to-[#0b132b]"] {

@@ -28,7 +28,7 @@ export function CallOutcomeModal({
   isOpen,
   onClose,
   onCallLogged,
-  telecallerName = 'Priya Sharma',
+  telecallerName = 'Staff Member',
 }: CallOutcomeModalProps) {
   const [outcome, setOutcome] = useState<CallOutcome>('CONNECTED_INTERESTED');
   const [notes, setNotes] = useState('');

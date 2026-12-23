@@ -1,6 +1,6 @@
 /**
  * Utility functions for normalizing and validating international phone numbers
- * for WhatsApp Business Cloud API and Meta Conversions API.
+ * for WhatsApp Business Cloud API.
  */
 
 export function normalizePhoneNumber(rawPhone: string): string {

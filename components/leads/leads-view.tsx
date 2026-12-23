@@ -42,7 +42,7 @@ export function LeadsView({
   onRefresh,
   initialStatusFilter,
   currentRole = 'admin',
-  currentUserName = 'Priya Sharma',
+  currentUserName = 'Staff Member',
   currentUserId = '',
 }: LeadsViewProps) {
   const [viewMode, setViewMode] = useState<'table' | 'kanban'>('table');

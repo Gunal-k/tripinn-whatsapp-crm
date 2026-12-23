@@ -8,6 +8,18 @@ import { isTestEnvironment } from '../../../../lib/services/leads';
  * Enables 1-click admin sign-in for development and local testing.
  */
 export async function POST(req: NextRequest) {
+  // Block passwordless admin quick-login in production and deployed preview environments
+  if (
+    process.env.NODE_ENV === 'production' ||
+    process.env.VERCEL_ENV === 'production' ||
+    process.env.VERCEL_ENV === 'preview'
+  ) {
+    return NextResponse.json(
+      { error: 'Quick login is disabled in deployed environments.' },
+      { status: 403 }
+    );
+  }
+
   try {
     const isTest = isTestEnvironment();
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;

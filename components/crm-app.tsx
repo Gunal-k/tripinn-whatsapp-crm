@@ -62,8 +62,8 @@ export default function CRMApp() {
             const normalized = storedRole === 'admin' ? 'admin' : 'sales';
             if (isSubscribed) {
               setCurrentRole(normalized);
-              setCurrentUserName(storedName || (normalized === 'admin' ? 'Karan Johar (Admin)' : 'Priya Sharma'));
-              setCurrentUserId(storedId || (normalized === 'admin' ? 'user-admin-01' : 'user-sales-01'));
+              setCurrentUserName(storedName || (normalized === 'admin' ? 'Administrator' : 'Staff Member'));
+              setCurrentUserId(storedId || '');
             }
           }
         } catch {
@@ -215,7 +215,7 @@ export default function CRMApp() {
           setCurrentTab(tab);
         }}
         followUpsCount={followUpsDueCount}
-        unreadMessagesCount={2}
+        unreadMessagesCount={0}
         currentRole={currentRole}
         currentUserName={currentUserName}
         isMobileOpen={isMobileMenuOpen}
@@ -324,7 +324,7 @@ export default function CRMApp() {
             setCurrentTab(tab);
           }}
           followUpsCount={followUpsDueCount}
-          unreadMessagesCount={2}
+          unreadMessagesCount={0}
           onOpenAddLeadModal={() => setIsAddModalOpen(true)}
           onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
           currentRole={currentRole}

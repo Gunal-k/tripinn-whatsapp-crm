@@ -40,6 +40,8 @@ export type QualificationStatus =
   | 'QUALIFIED' 
   | 'DISQUALIFIED';
 
+export type MetaPlatform = 'facebook' | 'instagram' | 'unknown';
+
 export interface Lead {
   id: string;
   name: string;
@@ -66,14 +68,21 @@ export interface Lead {
   follow_up_completed: boolean;
   internal_notes?: string | null;
   
-  // Meta CTWA Attribution
+  // Meta Attribution (CTWA, Instant Forms & Website)
   ctwa_clid?: string | null;
   meta_campaign_id?: string | null;
   meta_ad_id?: string | null;
   meta_source_id?: string | null;
-  meta_conversion_sent: boolean;
-  meta_conversion_sent_at?: string | null;
-  meta_conversion_response?: Record<string, unknown> | null;
+  meta_lead_id?: string | null;
+  meta_lead_created_at?: string | null;
+  meta_page_id?: string | null;
+  meta_form_id?: string | null;
+  meta_platform?: MetaPlatform | null;
+  fbp?: string | null;
+  fbc?: string | null;
+  event_source_url?: string | null;
+  client_user_agent?: string | null;
+  client_ip_address?: string | null;
   
   is_archived: boolean;
   created_at: string;
@@ -91,7 +100,6 @@ export interface LeadActivity {
     | 'whatsapp_outbound' 
     | 'follow_up_scheduled' 
     | 'follow_up_completed' 
-    | 'meta_conversion'
     | 'lead_created';
   title: string;
   description?: string | null;

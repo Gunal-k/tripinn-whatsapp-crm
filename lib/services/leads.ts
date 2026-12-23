@@ -121,9 +121,14 @@ export function mapDbRowToLead(row: Record<string, unknown>): Lead {
     meta_campaign_id: (row.meta_campaign_id as string) || null,
     meta_ad_id: (row.meta_ad_id as string) || null,
     meta_source_id: (row.meta_source_id as string) || null,
-    meta_conversion_sent: Boolean(row.meta_conversion_sent),
-    meta_conversion_sent_at: (row.meta_conversion_sent_at as string) || null,
-    meta_conversion_response: (row.meta_conversion_response as Record<string, unknown>) || null,
+    meta_lead_id: (row.meta_lead_id as string) || null,
+    meta_lead_created_at: (row.meta_lead_created_at as string) || null,
+    meta_page_id: (row.meta_page_id as string) || null,
+    meta_form_id: (row.meta_form_id as string) || null,
+    meta_platform: (row.meta_platform as Lead['meta_platform']) || null,
+    fbp: (row.fbp as string) || null,
+    fbc: (row.fbc as string) || null,
+    event_source_url: (row.event_source_url as string) || null,
     is_archived: Boolean(row.is_archived),
     created_at: (row.created_at as string) || new Date().toISOString(),
     updated_at: (row.updated_at as string) || new Date().toISOString(),
@@ -379,12 +384,8 @@ export const leadService = {
         qualification_status: 'UNQUALIFIED',
         qualified_at: null,
         qualified_by: null,
-        assigned_salesperson_id: data.assigned_salesperson_id || 'user-sales-01',
-        assigned_salesperson: {
-          id: 'user-sales-01',
-          full_name: 'Priya Sharma',
-          email: 'priya@tripinnholidays.com',
-        },
+        assigned_salesperson_id: data.assigned_salesperson_id || null,
+        assigned_salesperson: null,
         last_contact_date: new Date().toISOString(),
         follow_up_date: data.follow_up_date || null,
         follow_up_notes: data.follow_up_notes || null,
@@ -393,7 +394,6 @@ export const leadService = {
         ctwa_clid: data.ctwa_clid || null,
         meta_campaign_id: data.meta_campaign_id || null,
         meta_ad_id: data.meta_ad_id || null,
-        meta_conversion_sent: false,
         is_archived: false,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
@@ -451,7 +451,6 @@ export const leadService = {
       ctwa_clid: data.ctwa_clid || null,
       meta_campaign_id: data.meta_campaign_id || null,
       meta_ad_id: data.meta_ad_id || null,
-      meta_conversion_sent: false,
       is_archived: false,
     };
 
@@ -546,8 +545,6 @@ export const leadService = {
     if (updates.ctwa_clid !== undefined) updatePayload.ctwa_clid = updates.ctwa_clid || null;
     if (updates.meta_campaign_id !== undefined) updatePayload.meta_campaign_id = updates.meta_campaign_id || null;
     if (updates.meta_ad_id !== undefined) updatePayload.meta_ad_id = updates.meta_ad_id || null;
-    if (updates.meta_conversion_sent !== undefined) updatePayload.meta_conversion_sent = updates.meta_conversion_sent;
-    if (updates.meta_conversion_sent_at !== undefined) updatePayload.meta_conversion_sent_at = updates.meta_conversion_sent_at;
 
     const { data, error } = await sb
       .from('leads')
@@ -641,34 +638,27 @@ export const leadService = {
   async qualifyLead(
     id: string, 
     criteria: QualifyLeadCriteria, 
-    salespersonName = 'Priya Sharma',
+    salespersonName = 'Staff Member',
     client?: SupabaseClient
   ): Promise<{
     success: boolean;
     lead: Lead | null;
-    metaCapiTriggered: boolean;
     message: string;
   }> {
     const current = await this.getLeadById(id, client);
     if (!current) {
-      return { success: false, lead: null, metaCapiTriggered: false, message: 'Lead not found' };
+      return { success: false, lead: null, message: 'Lead not found' };
     }
 
     if (!criteria.verifiedBudget || !criteria.verifiedTravelDates || !criteria.verifiedTravelers) {
       return {
         success: false,
         lead: null,
-        metaCapiTriggered: false,
         message: 'All three qualification criteria (Budget, Dates, Travelers) must be verified.',
       };
     }
 
     const now = new Date().toISOString();
-    let metaTriggered = false;
-
-    if (current.ctwa_clid && !current.meta_conversion_sent) {
-      metaTriggered = true;
-    }
 
     if (isTestEnvironment() || !isSupabaseConfigured()) {
       const updated: Lead = {
@@ -676,8 +666,6 @@ export const leadService = {
         lead_status: 'QUALIFIED',
         qualification_status: 'QUALIFIED',
         qualified_at: now,
-        meta_conversion_sent: metaTriggered ? true : current.meta_conversion_sent,
-        meta_conversion_sent_at: metaTriggered ? now : current.meta_conversion_sent_at,
         updated_at: now,
       };
       const idx = mockLeadsStore.findIndex((l) => l.id === id);
@@ -692,10 +680,7 @@ export const leadService = {
       return {
         success: true,
         lead: updated,
-        metaCapiTriggered: metaTriggered,
-        message: metaTriggered
-          ? 'Lead marked QUALIFIED! Meta Messaging Conversion event queued.'
-          : 'Lead marked QUALIFIED successfully.',
+        message: 'Lead marked QUALIFIED successfully.',
       };
     }
 
@@ -713,7 +698,6 @@ export const leadService = {
             return {
               success: true,
               lead: mapDbRowToLead(json.data as Record<string, unknown>),
-              metaCapiTriggered: Boolean(json.metaCapiTriggered),
               message: json.message || 'Lead marked QUALIFIED successfully.',
             };
           }
@@ -731,11 +715,6 @@ export const leadService = {
       updated_at: now,
     };
 
-    if (metaTriggered) {
-      updateFields.meta_conversion_sent = true;
-      updateFields.meta_conversion_sent_at = now;
-    }
-
     const { data, error } = await sb
       .from('leads')
       .update(updateFields)
@@ -748,7 +727,7 @@ export const leadService = {
     }
 
     if (!data) {
-      return { success: false, lead: null, metaCapiTriggered: false, message: 'Lead update failed' };
+      return { success: false, lead: null, message: 'Lead update failed' };
     }
 
     const updated = mapDbRowToLead(data as Record<string, unknown>);
@@ -759,22 +738,10 @@ export const leadService = {
       description: `Qualified by ${salespersonName}. Criteria verified: Budget, Travelers, Travel Dates. Notes: ${criteria.qualificationNotes}`,
     }, client);
 
-    if (metaTriggered) {
-      await this.addActivity(id, {
-        activity_type: 'meta_conversion',
-        title: 'Meta Messaging Conversion Event Dispatched',
-        description: `Dispatched "Lead" event to Meta Conversions API with ctwa_clid (${current.ctwa_clid}).`,
-        metadata: { ctwa_clid: current.ctwa_clid, event_name: 'Lead' },
-      }, client);
-    }
-
     return {
       success: true,
       lead: updated,
-      metaCapiTriggered: metaTriggered,
-      message: metaTriggered
-        ? 'Lead marked QUALIFIED! Meta Messaging Conversion event successfully queued.'
-        : 'Lead marked QUALIFIED successfully.',
+      message: 'Lead marked QUALIFIED successfully.',
     };
   },
 
@@ -1319,7 +1286,7 @@ export const leadService = {
     outcome: 'CONNECTED_INTERESTED' | 'CALLBACK_REQUESTED' | 'RINGING_NO_ANSWER' | 'BUSY_DISCONNECTED' | 'NOT_INTERESTED',
     notes: string,
     nextFollowUpDate?: string,
-    telecallerName = 'Priya Sharma',
+    telecallerName = 'Staff Member',
     client?: SupabaseClient
   ): Promise<Lead | null> {
     const current = await this.getLeadById(leadId, client);

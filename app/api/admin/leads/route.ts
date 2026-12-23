@@ -304,7 +304,6 @@ export async function POST(req: NextRequest) {
         ctwa_clid: body.ctwa_clid || null,
         meta_campaign_id: body.meta_campaign_id || null,
         meta_ad_id: body.meta_ad_id || null,
-        meta_conversion_sent: false,
         is_archived: false,
       };
 
@@ -439,6 +438,16 @@ export async function PATCH(req: NextRequest) {
         const { newStatus } = body;
         const prevStatus = currentLead.lead_status || currentLead.status;
 
+        // Enforce explicit qualification workflow before entering QUALIFIED stage
+        if (newStatus === 'QUALIFIED' && currentLead.qualification_status !== 'QUALIFIED') {
+          return NextResponse.json(
+            {
+              error: 'Forbidden: Use the explicit qualification workflow to verify budget, dates, and travelers before marking a lead QUALIFIED.',
+            },
+            { status: 403 }
+          );
+        }
+
         const { data: updated, error: updateErr } = await adminClient
           .from('leads')
           .update({
@@ -478,7 +487,6 @@ export async function PATCH(req: NextRequest) {
           );
         }
 
-        const metaTriggered = Boolean(currentLead.ctwa_clid && !currentLead.meta_conversion_sent);
         const updateFields: Record<string, unknown> = {
           lead_status: 'QUALIFIED',
           qualification_status: 'QUALIFIED',
@@ -487,12 +495,7 @@ export async function PATCH(req: NextRequest) {
           updated_at: now,
         };
 
-        if (metaTriggered) {
-          updateFields.meta_conversion_sent = true;
-          updateFields.meta_conversion_sent_at = now;
-        }
-
-        const { data: updated, error: updateErr } = await adminClient
+        const { data: qualifiedRow, error: updateErr } = await adminClient
           .from('leads')
           .update(updateFields)
           .eq('id', leadId)
@@ -511,24 +514,10 @@ export async function PATCH(req: NextRequest) {
           performed_by: profile.id,
         });
 
-        if (metaTriggered) {
-          await adminClient.from('lead_activities').insert({
-            lead_id: leadId,
-            activity_type: 'meta_conversion',
-            title: 'Meta Messaging Conversion Event Dispatched',
-            description: `Dispatched "Lead" event to Meta Conversions API with ctwa_clid (${currentLead.ctwa_clid}).`,
-            metadata: { ctwa_clid: currentLead.ctwa_clid, event_name: 'Lead' },
-            performed_by: profile.id,
-          });
-        }
-
         return NextResponse.json({
           success: true,
-          data: updated,
-          metaCapiTriggered: metaTriggered,
-          message: metaTriggered
-            ? 'Lead marked QUALIFIED! Meta Messaging Conversion event successfully queued.'
-            : 'Lead marked QUALIFIED successfully.',
+          data: qualifiedRow,
+          message: 'Lead marked QUALIFIED successfully.',
         });
       }
 
