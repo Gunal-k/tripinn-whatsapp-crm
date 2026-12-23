@@ -193,12 +193,7 @@ export function LeadDetailDialog({
       setShowQualifyBox(false);
       const acts = await leadService.getLeadActivities(lead.id);
       setActivities(acts);
-      showToast(
-        res.metaCapiTriggered
-          ? 'Lead Qualified & Meta CAPI event dispatched!'
-          : 'Lead marked as Qualified!',
-        'success'
-      );
+      showToast('Lead marked as Qualified!', 'success');
     } else {
       setQualifyError(res.message);
     }
@@ -441,7 +436,7 @@ export function LeadDetailDialog({
               </button>
             </div>
             <p className="text-[11px] text-slate-300 mb-3">
-              Per Tripinn Holidays policy, verify client viability before marking qualified. This triggers the official Meta Conversions API event if this lead originated from a Click-to-WhatsApp ad.
+              Per Tripinn Holidays policy, verify client viability (travel dates, budget, and traveler count) before marking a lead as qualified.
             </p>
 
             <form onSubmit={handleExplicitQualify} className="space-y-2.5">
@@ -494,7 +489,7 @@ export function LeadDetailDialog({
                   type="submit"
                   className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#070d1a] font-bold text-xs transition cursor-pointer active:scale-95 shadow-md shadow-emerald-500/20"
                 >
-                  Confirm Qualification & Record CAPI
+                  Confirm Qualification
                 </button>
               </div>
             </form>
@@ -677,7 +672,7 @@ export function LeadDetailDialog({
                 <div className="p-4 sm:p-5 rounded-2xl bg-[#070d1a] border border-emerald-500/25 shadow-sm">
                   <div className="flex items-center space-x-1.5 text-xs font-bold text-emerald-400 mb-3 pb-2 border-b border-white/[0.06]">
                     <Sparkles className="w-3.5 h-3.5" />
-                    <span>Meta Ads Attribution &amp; Conversions</span>
+                    <span>Meta Ads Attribution</span>
                   </div>
 
                   <div className="text-xs space-y-2 text-slate-300">
@@ -691,12 +686,6 @@ export function LeadDetailDialog({
                       <span className="text-slate-400 text-[11px]">Campaign ID:</span>
                       <span className="font-mono text-slate-400 text-[11px]">
                         {lead.meta_campaign_id || 'N/A'}
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-slate-400 text-[11px]">CAPI Status:</span>
-                      <span className={`font-semibold text-[11px] ${lead.meta_conversion_sent ? 'text-emerald-400' : 'text-slate-400'}`}>
-                        {lead.meta_conversion_sent ? 'Delivered to Meta' : 'Not triggered'}
                       </span>
                     </div>
                   </div>
@@ -753,31 +742,6 @@ export function LeadDetailDialog({
                     );
                   })
                 )}
-              </div>
-
-              {/* Quick Suggestion Chips for Mobile Thumb Speed */}
-              <div className="flex items-center space-x-1.5 overflow-x-auto scrollbar-none pb-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setNewMessageText(`Hello ${lead.name}! Here is your personalized tour quotation from Tripinn Holidays. Let us know if you would like to proceed.`)}
-                  className="px-2.5 py-1 rounded-full bg-[#111d3d] hover:bg-slate-700 text-slate-300 text-[10px] font-medium border border-white/[0.06] whitespace-nowrap active:scale-95 cursor-pointer"
-                >
-                  ✨ Send Itinerary
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setNewMessageText('To lock this package at the offered pricing, please complete the token advance here: https://tripinnholidays.com/pay')}
-                  className="px-2.5 py-1 rounded-full bg-[#111d3d] hover:bg-slate-700 text-slate-300 text-[10px] font-medium border border-white/[0.06] whitespace-nowrap active:scale-95 cursor-pointer"
-                >
-                  💳 Payment Link
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setNewMessageText('Our destination specialist is ready for a quick 5-minute call. What time works best for you today?')}
-                  className="px-2.5 py-1 rounded-full bg-[#111d3d] hover:bg-slate-700 text-slate-300 text-[10px] font-medium border border-white/[0.06] whitespace-nowrap active:scale-95 cursor-pointer"
-                >
-                  📞 Request Call
-                </button>
               </div>
 
               {/* Message Composer */}

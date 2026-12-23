@@ -95,25 +95,6 @@ interface ExperimentalQrCardProps {
   standalone?: boolean;
 }
 
-const CANNED_TEMPLATES = [
-  {
-    label: '👋 Welcome Greeting',
-    text: 'Hello from TripInn Holidays! 🌴 Thank you for connecting with us. How can our travel specialists assist with your holiday plans today?',
-  },
-  {
-    label: '✈️ Custom Itinerary',
-    text: 'We have prepared your customized travel package itinerary! Would you like us to share the day-wise schedule and hotel options here?',
-  },
-  {
-    label: '📞 Quick Call Request',
-    text: 'Are you available for a quick 2-minute call to finalize your travel dates and preferred hotel category?',
-  },
-  {
-    label: '🏷️ Holiday Discount',
-    text: 'Exciting news! We have an exclusive seasonal discount voucher applicable for your requested destination. Let us know if you would like us to apply it!',
-  },
-];
-
 const QUICK_EMOJIS = ['👍', '🌴', '✈️', '🏨', '📞', '💬', '🎉', '😊', '🏖️', '❤️'];
 
 export function ExperimentalQrCard({ standalone = false }: ExperimentalQrCardProps) {
@@ -143,7 +124,7 @@ export function ExperimentalQrCard({ standalone = false }: ExperimentalQrCardPro
   // New Chat Modal State
   const [isNewChatOpen, setIsNewChatOpen] = useState<boolean>(false);
   const [newChatPhone, setNewChatPhone] = useState<string>('');
-  const [newChatMessage, setNewChatMessage] = useState<string>('Hello from TripInn Holidays!');
+  const [newChatMessage, setNewChatMessage] = useState<string>('');
   const [startingChat, setStartingChat] = useState<boolean>(false);
   const [crmLeads, setCrmLeads] = useState<CrmLeadOption[]>([]);
 
@@ -438,7 +419,7 @@ export function ExperimentalQrCard({ standalone = false }: ExperimentalQrCardPro
 
     const cleanPhone = normalizePhoneNumber(newChatPhone);
     if (!cleanPhone || cleanPhone.length < 8) {
-      setErrorMessage('Please enter a valid phone number with country code (e.g. 918971997781).');
+      setErrorMessage('Please enter a valid phone number with country code (e.g. 91XXXXXXXXXX).');
       return;
     }
 
@@ -1109,23 +1090,6 @@ export function ExperimentalQrCard({ standalone = false }: ExperimentalQrCardPro
                     <div ref={messagesEndRef} />
                   </div>
 
-                  {/* Quick Travel Canned Templates */}
-                  <div className="px-4 py-2 bg-[#202c33] border-t border-[#222d34] flex items-center space-x-1.5 overflow-x-auto">
-                    <span className="text-[10px] font-bold text-[#8696a0] shrink-0 uppercase tracking-wider mr-1">
-                      Quick:
-                    </span>
-                    {CANNED_TEMPLATES.map((tmpl, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => setMessageInput(tmpl.text)}
-                        className="px-2.5 py-1 rounded-full text-[11px] bg-[#111b21] hover:bg-[#2a3942] text-slate-300 hover:text-white border border-[#2a3942] transition shrink-0 cursor-pointer"
-                      >
-                        {tmpl.label}
-                      </button>
-                    ))}
-                  </div>
-
                   {/* Quick Emoji Bar (Collapsible) */}
                   {showEmojiPicker && (
                     <div className="px-4 py-1.5 bg-[#111b21] border-t border-[#222d34] flex items-center space-x-2 overflow-x-auto">
@@ -1252,7 +1216,7 @@ export function ExperimentalQrCard({ standalone = false }: ExperimentalQrCardPro
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. 918971997781 or +91 98765 43210"
+                  placeholder="e.g. 91XXXXXXXXXX"
                   value={newChatPhone}
                   onChange={(e) => setNewChatPhone(e.target.value)}
                   className="w-full bg-[#111b21] text-xs text-white rounded-lg px-3 py-2 border border-[#2a3942] focus:outline-none focus:ring-1 focus:ring-[#00a884]"
@@ -1294,6 +1258,7 @@ export function ExperimentalQrCard({ standalone = false }: ExperimentalQrCardPro
                   rows={3}
                   value={newChatMessage}
                   onChange={(e) => setNewChatMessage(e.target.value)}
+                  placeholder="Type your opening message..."
                   className="w-full bg-[#111b21] text-xs text-white rounded-lg p-3 border border-[#2a3942] focus:outline-none focus:ring-1 focus:ring-[#00a884]"
                   required
                 />

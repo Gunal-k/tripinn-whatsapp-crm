@@ -4,7 +4,7 @@
 **Version:** 1.0 (Current Implementation)  
 **Target Audience:** System Administrators, Sales Managers, Senior Telecallers, and Travel Consultants  
 **Application:** Tripinn Holidays WhatsApp & Telecalling CRM  
-**Technology Stack:** Next.js 16 (App Router & Turbopack), Supabase PostgreSQL (RLS), Official Meta WhatsApp Business Cloud API (`v21.0`), Meta Conversions API (CAPI), and SheetJS Excel Reporting.
+**Technology Stack:** Next.js 16 (App Router & Turbopack), Supabase PostgreSQL (RLS), Official Meta WhatsApp Business Cloud API (`v21.0`), and SheetJS Excel Reporting.
 
 ---
 
@@ -39,7 +39,7 @@
 6. [End-to-End Operational Workflows](#6-end-to-end-operational-workflows)
    - 6.1 [Workflow 1: Inbound WhatsApp Lead from Meta Ad (CTWA)](#61-workflow-1-inbound-whatsapp-lead-from-meta-ad-ctwa)
    - 6.2 [Workflow 2: Telecaller Daily Calling & Call Outcome Logging](#62-workflow-2-telecaller-daily-calling--call-outcome-logging)
-   - 6.3 [Workflow 3: Explicit Lead Qualification & Meta CAPI Event](#63-workflow-3-explicit-lead-qualification--meta-capi-event)
+   - 6.3 [Workflow 3: Explicit Lead Qualification](#63-workflow-3-explicit-lead-qualification)
    - 6.4 [Workflow 4: Advancing Booking from Payment Pending to Completed](#64-workflow-4-advancing-booking-from-payment-pending-to-completed)
    - 6.5 [Workflow 5: Managing Overdue Follow-ups & Rescheduling](#65-workflow-5-managing-overdue-follow-ups--rescheduling)
    - 6.6 [Workflow 6: Manual Entry of an Offline or Walk-In Customer](#66-workflow-6-manual-entry-of-an-offline-or-walk-in-customer)
@@ -69,7 +69,6 @@ graph LR
     B --> E[Telecaller Calling Portal]
     B --> F[Direct WhatsApp Messaging]
     E -->|Call Logged / Outcome| D
-    D -->|Explicit Qualification| G[Meta Conversions API CAPI]
     D -->|Token Paid| H[Confirmed Booking]
     H -->|Tour Fulfilled| I[Completed Tour]
 ```
@@ -77,10 +76,9 @@ graph LR
 ### Core Capabilities
 1. **Automated Inbound Lead Ingestion**: Seamlessly ingests customer inquiries from Meta Click-to-WhatsApp (CTWA) ads, Instagram Direct, Facebook campaigns, website forms, and manual inquiries.
 2. **Official Meta WhatsApp Cloud API (`v21.0`)**: Two-way interactive messaging within the CRM interface with live delivery receipts (`sent`, `delivered`, `read`).
-3. **Meta Conversions API (CAPI) Integration**: Sends server-side conversion signals (`Lead` event) back to Meta Ads Manager when a travel consultant explicitly verifies that a lead has a confirmed budget, verified travel dates, and verified traveler counts.
-4. **High-Velocity Telecaller Portal**: Enables telecallers to execute 1-click calling (`tel:` links), 1-click WhatsApp web chats (`wa.me` links), record call outcomes (`Connected`, `Callback Requested`, `Ringing`, `Busy`, `Not Interested`), and schedule callbacks.
-5. **Excel Calling Sheet Export (`.xlsx`)**: One-click download of Microsoft Excel calling workbooks complete with priority flags, direct dial links, travel preferences, and pre-formatted blank notes columns for telecallers.
-6. **Role-Based Security**: Strict isolation between **Administrator** operations (full pipeline visibility, API settings, system diagnostics) and **Telecaller / Sales** operations (focused call queue, assigned leads, 1-click outcome logging).
+3. **High-Velocity Telecaller Portal**: Enables telecallers to execute 1-click calling (`tel:` links), 1-click WhatsApp web chats (`wa.me` links), record call outcomes (`Connected`, `Callback Requested`, `Ringing`, `Busy`, `Not Interested`), and schedule callbacks.
+4. **Excel Calling Sheet Export (`.xlsx`)**: One-click download of Microsoft Excel calling workbooks complete with priority flags, direct dial links, travel preferences, and pre-formatted blank notes columns for telecallers.
+5. **Role-Based Security**: Strict isolation between **Administrator** operations (full pipeline visibility, API settings, system diagnostics) and **Telecaller / Sales** operations (focused call queue, assigned leads, 1-click outcome logging).
 
 ---
 
@@ -367,7 +365,6 @@ The Customer 360 dialog is the complete management console for an individual cli
 | Travelers: 2 Persons                        | Status: Pending           [Update Follow-up]|
 | Estimated Budget: ₹1,80,000                 | ------------------------------------------ |
 | Internal Notes: 5th anniversary trip        | Meta Attribution: ctwa_bali_ad_xyz987      |
-|                                             | CAPI Status: Delivered to Meta             |
 +------------------------------------------------------------------------------------------+
 ```
 
@@ -378,7 +375,7 @@ The Customer 360 dialog is the complete management console for an individual cli
 - *Special Validation Rule*: If you click `QUALIFIED` when the lead is not yet qualified, the system intercepts and opens the **Explicit Qualification Box**.
 
 #### 2. Explicit Qualification Workflow
-To safeguard Meta Conversions API (CAPI) integrity and maintain agency lead quality standards, qualification cannot be triggered accidentally.
+To maintain agency lead quality standards, qualification cannot be triggered accidentally.
 
 1. Click the green **Mark as Qualified** button in the header (or select `QUALIFIED` on the stage bar).
 2. The verification container opens:
@@ -386,11 +383,10 @@ To safeguard Meta Conversions API (CAPI) integrity and maintain agency lead qual
    - Checkbox 2: **Viable Budget (₹)** (Must verify budget meets tour package minimums).
    - Checkbox 3: **Travelers Count Verified** (Must confirm number of adults/children).
    - Verification Note: Enter notes (minimum 5 characters) explaining how qualification was established.
-3. Click **Confirm Qualification & Record CAPI**.
+3. Click **Confirm Qualification**.
 4. The system:
    - Sets `lead_status` to `QUALIFIED`.
    - Sets `qualification_status` to `QUALIFIED`.
-   - If the lead contains a `ctwa_clid` (Click-to-WhatsApp referral), dispatches the server-side Conversions API event to Meta.
    - Records an immutable audit log entry in `lead_activities`.
 
 #### 3. Lead Specifications Tab
@@ -623,10 +619,10 @@ A split-pane conversation interface communicating directly with Meta's Graph API
 | Service Role Key: Configured         | Display Phone: Verified Phone Number              |
 | Tables: leads, messages, activities  | Quality Rating: GREEN                             |
 +--------------------------------------+---------------------------------------------------+
-| [ WhatsApp Webhook ]                 | [ Meta Conversions API ]                          |
-| Callback URL: [/api/webhook/whatsapp]| Status: Credentials Set                           |
-| App Secret (HMAC-SHA256): Enforced   | Dataset ID: Configured                            |
-| Verify Token: Configured             | Trigger Policy: Explicit Qualification Only       |
+| [ WhatsApp Webhook ]                 | [ Website & Page View Analytics ]                 |
+| Callback URL: [/api/webhook/whatsapp]| Powered by: @vercel/analytics                     |
+| App Secret (HMAC-SHA256): Enforced   | Status: Installed & Active                        |
+| Verify Token: Configured             | Setup Guide: /analytics                           |
 +-----------------------------------------------------------------------------------------+
 | 💻 Real-Time Payload & Diagnostic Inspector                                             |
 | Phone Test: [ +91 98201 23456 ] -> [ Inspect Live Diagnostics ]                          |
@@ -637,14 +633,13 @@ A split-pane conversation interface communicating directly with Meta's Graph API
 - **Supabase PostgreSQL**: Confirms connection health, database URL, verified table schema, and service-role secret key status.
 - **WhatsApp Cloud API**: Displays the phone number verified on Meta Business Manager, phone number ID, WhatsApp Business Account (WABA) ID, and the Meta quality rating (e.g. `GREEN`).
 - **WhatsApp Webhook**: Provides the exact webhook callback URL with a **1-click copy button**, and confirms HMAC-SHA256 signature verification status.
-- **Meta Conversions API**: Shows dataset ID and confirms the qualification trigger policy.
+- **Website & Page View Analytics**: Links to `/analytics` setup and telemetry metrics.
 
 #### 2. Interactive Diagnostics Inspector
 1. Enter a test phone number (e.g. `+91 98201 23456`).
 2. Click **Inspect Live Diagnostics**.
 3. The terminal displays a formatted JSON report verifying:
    - E.164 phone normalization output.
-   - Meta CAPI payload structure with test event codes.
    - Webhook parameter configuration and HMAC-SHA256 verification rules.
 
 ---
@@ -762,7 +757,7 @@ sequenceDiagram
 
 ---
 
-### 6.3 Workflow 3: Explicit Lead Qualification & Meta CAPI Event
+### 6.3 Workflow 3: Explicit Lead Qualification
 
 ```mermaid
 sequenceDiagram
@@ -770,7 +765,6 @@ sequenceDiagram
     actor Telecaller as Travel Consultant
     participant Dialog as Customer 360 Dialog
     participant LeadService as Lead Service
-    participant CAPI as Meta Conversions API
     participant DB as Supabase Audit Trail
 
     Telecaller->>Dialog: Confirms Budget, Dates & Travelers with Client
@@ -778,12 +772,7 @@ sequenceDiagram
     Telecaller->>Dialog: Checks 3 Criteria & Enters Verification Notes
     Telecaller->>LeadService: Submits Explicit Qualification
     LeadService->>DB: Updates lead_status=QUALIFIED, qualification_status=QUALIFIED
-    alt Lead has ctwa_clid
-        LeadService->>CAPI: Dispatches server-side "Lead" event with ctwa_clid
-        CAPI-->>LeadService: 200 OK (Event Received)
-        LeadService->>DB: Updates meta_conversion_sent=true
-        LeadService->>DB: Records meta_conversion audit activity
-    end
+    LeadService->>DB: Records qualification audit activity
 ```
 
 1. Open the customer's full profile by clicking **View Full Profile** in the Leads table.
@@ -798,8 +787,8 @@ sequenceDiagram
    - `[✓] Travelers Count Verified`
 5. In the notes field, enter verification remarks:  
    *`Spoke with client. Confirmed Bali 7D/6N for 2 adults in Nov. Budget ₹1.8L confirmed. Selected private pool villa.`*
-6. Click **Confirm Qualification & Record CAPI**.
-7. The status changes to `QUALIFIED`, and the Meta conversion signal is dispatched.
+6. Click **Confirm Qualification**.
+7. The status changes to `QUALIFIED` and the audit entry is recorded in the timeline.
 
 ---
 
@@ -901,7 +890,6 @@ To maintain operational clarity, here is the distinction between features active
 - [x] SweetAlert2 luxury dark theme modals and non-blocking toast notifications.
 - [x] Supabase PostgreSQL persistence with Row Level Security (RLS).
 - [x] Inbound WhatsApp webhook with HMAC-SHA256 signature verification.
-- [x] Meta Conversions API (CAPI) server-side event dispatch for qualified CTWA leads.
 - [x] 1-Click Call Outcome logger (`CallOutcomeModal`) with 5 outcomes.
 - [x] Professional formatted Excel Calling Sheet export (`.xlsx`) via SheetJS.
 - [x] Real-time international phone normalization and duplicate phone detection.

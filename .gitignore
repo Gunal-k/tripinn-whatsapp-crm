@@ -22,6 +22,7 @@
 
 # misc
 .DS_Store
+Thumbs.db
 *.pem
 
 # debug
@@ -42,7 +43,9 @@ yarn-error.log*
 next-env.d.ts
 
 # experimental whatsapp qr service
+/sessions/
 /services/whatsapp-qr/sessions/
 /services/whatsapp-qr/node_modules/
+/services/whatsapp-qr/dist/
 /services/whatsapp-qr/.env*
 !/services/whatsapp-qr/.env.example

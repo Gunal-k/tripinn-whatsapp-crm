@@ -19,7 +19,7 @@ export function TelecallerExportModal({
   onClose,
   leads,
   currentRole,
-  currentUserName = 'Priya Sharma',
+  currentUserName = 'Staff Member',
 }: TelecallerExportModalProps) {
   // If sales, default to their own leads; if admin, default to ALL
   const [selectedTelecaller, setSelectedTelecaller] = useState<string>(

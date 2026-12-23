@@ -38,7 +38,12 @@ export async function GET(req: NextRequest) {
 
   if (config.isConfigured) {
     const { profile, error: authError } = await getAuthenticatedStaff(req);
-    const isUnverifiedSession = Boolean(authError || !profile);
+    if (authError || !profile) {
+      return NextResponse.json(
+        { error: 'Unauthorized: Active staff authentication session required' },
+        { status: 401 }
+      );
+    }
 
     try {
       const adminClient = createAdminClient();
@@ -65,7 +70,7 @@ export async function GET(req: NextRequest) {
         data: normalizedStaffList,
         isLiveSupabase: true,
         serviceRoleConfigured: true,
-        unauthorized: isUnverifiedSession,
+        unauthorized: false,
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Internal Server Error';

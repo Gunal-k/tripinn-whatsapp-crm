@@ -13,7 +13,14 @@ dotenv.config({ path: path.resolve(process.cwd(), '.env.local') });
 const app = express();
 const PORT = parseInt(process.env.PORT || '3001', 10);
 const HOST = process.env.HOST || '127.0.0.1';
-const SERVICE_SECRET = process.env.SERVICE_SECRET || 'dev_experimental_qr_secret_12345';
+const SERVICE_SECRET =
+  process.env.SERVICE_SECRET ||
+  (process.env.NODE_ENV === 'production' ? '' : 'dev_experimental_qr_secret_12345');
+
+if (!SERVICE_SECRET) {
+  console.error('FATAL: SERVICE_SECRET must be set in production.');
+  process.exit(1);
+}
 
 app.use(cors({ origin: ['http://localhost:3000', 'http://127.0.0.1:3000'] }));
 app.use(express.json());

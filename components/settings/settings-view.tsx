@@ -7,7 +7,6 @@ import {
   Database, 
   MessageCircle, 
   Radio, 
-  Sparkles, 
   Terminal, 
   Copy, 
   Check, 
@@ -49,17 +48,12 @@ interface IntegrationStatusResponse {
     endpointPath: string;
     recommendedProductionSecurity: boolean;
   };
-  meta_conversions_api: {
-    configured: boolean;
-    datasetId: string | null;
-    testModeActive: boolean;
-  };
 }
 
 export function SettingsView() {
   const [copiedWebhookUrl, setCopiedWebhookUrl] = useState(false);
   const [diagOutput, setDiagOutput] = useState<string | null>(null);
-  const [testPhone, setTestPhone] = useState('+91 98201 23456');
+  const [testPhone, setTestPhone] = useState('');
   const [statusData, setStatusData] = useState<IntegrationStatusResponse | null>(null);
   const [loadingStatus, setLoadingStatus] = useState<boolean>(true);
 
@@ -97,20 +91,6 @@ export function SettingsView() {
 
   const runDiagnostics = () => {
     const norm = normalizePhoneNumber(testPhone);
-    const sampleCapiPayload = {
-      event_name: 'Lead',
-      event_time: Math.floor(Date.now() / 1000),
-      action_source: 'business_messaging',
-      messaging_channel: 'whatsapp',
-      user_data: {
-        ctwa_clid: 'ctwa_sample_attribution_987',
-        phone: [norm],
-      },
-      custom_data: {
-        lead_qualification: 'QUALIFIED',
-        destination: 'Bali 7D/6N Luxury Pool Villa',
-      },
-    };
 
     setDiagOutput(
       JSON.stringify(
@@ -122,11 +102,6 @@ export function SettingsView() {
             normalized_e164: norm,
             formatted_display: formatPhoneDisplay(norm),
             valid: norm.length >= 8,
-          },
-          meta_conversions_api: {
-            endpoint: `https://graph.facebook.com/v21.0/${statusData?.meta_conversions_api?.datasetId || '{DATASET_ID}'}/events`,
-            sample_payload_structure: sampleCapiPayload,
-            idempotency_guard: 'Unique index on (lead_id, event_name) where status = success',
           },
           whatsapp_webhook: {
             configured_url: webhookUrl,
@@ -344,53 +319,8 @@ export function SettingsView() {
           </div>
         </div>
 
-        {/* 4. Meta Messaging Conversions API */}
+        {/* 4. Website & Web Analytics Integration */}
         <div className="bg-[#0b132b] p-5 rounded-xl border border-[#1e293b] flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center space-x-2.5">
-                <div className="p-2 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                  <Sparkles className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm text-white">Meta Conversions API</h3>
-                  <p className="text-[11px] text-slate-400">Click-to-WhatsApp ad qualified lead attribution</p>
-                </div>
-              </div>
-
-              {statusData?.meta_conversions_api.configured ? (
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center space-x-1">
-                  <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                  <span>Credentials Set</span>
-                </span>
-              ) : (
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700">
-                  Awaiting Credentials
-                </span>
-              )}
-            </div>
-
-            <div className="space-y-1.5 text-xs text-slate-300 bg-[#070d1a] p-3 rounded-lg border border-[#1e293b]">
-              <div className="flex justify-between">
-                <span className="text-slate-400">Dataset ID:</span>
-                <span className="font-mono text-emerald-400 text-[11px]">
-                  {statusData?.meta_conversions_api.datasetId || 'META_DATASET_ID not set'}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Trigger Policy:</span>
-                <span className="text-white font-medium">Explicit Salesperson Qualification Only</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Idempotency Guard:</span>
-                <span className="text-emerald-400 font-semibold">Active (Unique log per lead/event)</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* 5. Website & Web Analytics Integration */}
-        <div className="bg-[#0b132b] p-5 rounded-xl border border-[#1e293b] flex flex-col justify-between md:col-span-2">
           <div>
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center space-x-2.5">
@@ -443,7 +373,7 @@ export function SettingsView() {
           <span>Real-time Payload &amp; Diagnostic Inspector</span>
         </h3>
         <p className="text-xs text-slate-400 mb-3 leading-relaxed">
-          Validate phone number normalization, Meta Conversions API business messaging payload structure, and webhook signature verification rules.
+          Validate phone number normalization and webhook signature verification rules.
         </p>
 
         <div className="flex flex-col sm:flex-row items-center gap-3 mb-4">

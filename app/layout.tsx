@@ -5,7 +5,7 @@ import { lightModeStyles } from "../lib/theme/styles";
 
 export const metadata: Metadata = {
   title: "TRIPINN HOLIDAYS — CRM",
-  description: "Enterprise Travel Management CRM with WhatsApp Cloud API & Meta CAPI Integration",
+  description: "Enterprise Travel Management CRM with WhatsApp Cloud API Integration",
   icons: {
     icon: "/icon-cropped.png",
     shortcut: "/icon-cropped.png",

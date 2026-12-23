@@ -3,9 +3,18 @@ import { getAuthenticatedStaff } from '../../../../../lib/supabase/auth';
 import { isSupabaseConfigured, isTestEnvironment } from '../../../../../lib/services/leads';
 
 const SERVICE_URL = process.env.WHATSAPP_QR_SERVICE_URL || 'http://127.0.0.1:3001';
-const SERVICE_SECRET = process.env.WHATSAPP_QR_SERVICE_SECRET || 'dev_experimental_qr_secret_12345';
+const SERVICE_SECRET =
+  process.env.WHATSAPP_QR_SERVICE_SECRET ||
+  (process.env.NODE_ENV === 'production' ? '' : 'dev_experimental_qr_secret_12345');
 
 export async function POST(req: NextRequest) {
+  if (!SERVICE_SECRET) {
+    return NextResponse.json(
+      { error: 'Server misconfiguration: WHATSAPP_QR_SERVICE_SECRET is required in production.' },
+      { status: 500 }
+    );
+  }
+
   // 1. Staff Authentication Check - require admin in production
   const isDev = process.env.NODE_ENV === 'development';
   if (!isTestEnvironment() && isSupabaseConfigured() && !isDev) {

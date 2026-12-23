@@ -52,7 +52,7 @@ export function TopNav({
     },
     settings: {
       title: 'Integrations & Cloud API Settings',
-      subtitle: 'Supabase, WhatsApp Cloud API, and Meta Conversions API',
+      subtitle: 'Supabase, WhatsApp Cloud API, and Webhook Settings',
     },
     'website-analytics': {
       title: 'Website & Visitor Analytics',

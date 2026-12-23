@@ -83,25 +83,6 @@ export function MessagesView({
     onRefresh();
   };
 
-  const handleTemplateSelect = (templateText: string) => {
-    setComposerText(templateText);
-  };
-
-  const travelTemplates = [
-    {
-      title: 'Bali Brochure',
-      text: 'Hello! Here is the customized Bali 7D/6N itinerary with private luxury pool villas in Seminyak and Ubud. Let us know if you would like floating breakfast included!',
-    },
-    {
-      title: 'Token Payment Link',
-      text: 'Your custom holiday package has been prepared. To lock the booking at this price, please complete the initial token advance here: https://tripinnholidays.com/pay/token',
-    },
-    {
-      title: 'Visa & Passport Checklist',
-      text: 'For your upcoming tour, please ensure your passport has at least 6 months validity. Our visa team will assist with seamless approvals.',
-    },
-  ];
-
   return (
     <div className="bg-[#0b132b] rounded-2xl border border-white/[0.08] flex flex-col md:flex-row h-[78vh] overflow-hidden shadow-2xl relative">
       {/* Left Column: Conversations List (Shown when no chat active on mobile, or on desktop) */}
@@ -213,21 +194,6 @@ export function MessagesView({
             >
               <span className="hidden xs:inline">View </span>Profile
             </button>
-          </div>
-
-          {/* Quick Travel Templates Bar - Horizontal Carousel */}
-          <div className="px-4 sm:px-5 py-2 bg-[#091124] border-b border-[#1e293b] flex items-center space-x-2 overflow-x-auto scrollbar-none text-xs shrink-0">
-            <span className="text-slate-400 text-[10px] font-semibold uppercase tracking-wider shrink-0">Quick Templates:</span>
-            {travelTemplates.map((t, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => handleTemplateSelect(t.text)}
-                className="px-3 py-1 rounded-full bg-[#111d3d] hover:bg-emerald-500/20 hover:text-emerald-300 text-slate-300 text-[11px] font-medium border border-white/[0.06] shrink-0 transition active:scale-95 cursor-pointer"
-              >
-                {t.title}
-              </button>
-            ))}
           </div>
 
           {/* Messages Feed */}
